@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Benjamín & Rubí — Nuestro Año en Historias</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: #161024;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .story-container {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 880px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 450px) {
+            .story-container {
+                height: 92vh;
+                border-radius: 30px;
+                border: 2px solid rgba(255, 255, 255, 0.15);
+            }
+        }
+
+        /* Barras de progreso superiores */
+        .progress-bars {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            gap: 5px;
+            z-index: 30;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar.dark-bars {
+            background: rgba(34, 21, 56, 0.2);
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #ffffff;
+            transition: width 0.1s linear;
+        }
+
+        .progress-bar.dark-bars .progress-fill {
+            background: #231438;
+        }
+
+        /* Encabezado */
+        .story-header {
+            position: absolute;
+            top: 28px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 30;
+            pointer-events: none;
+        }
+
+        .couple-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.22);
+            backdrop-filter: blur(8px);
+            padding: 6px 14px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .couple-badge.light-bg {
+            color: #231438;
+            background: rgba(255, 255, 255, 0.72);
+            border-color: rgba(35, 20, 56, 0.15);
+        }
+
+        .heart-dot {
+            font-size: 14px;
+            animation: beat 1.4s infinite;
+        }
+
+        /* Zonas táctiles */
+        .nav-zone {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            z-index: 20;
+            cursor: pointer;
+        }
+        .nav-left { left: 0; width: 35%; }
+        .nav-right { right: 0; width: 65%; }
+
+        /* Diapositivas */
+        .slide {
+            position: absolute;
+            inset: 0;
+            padding: 78px 24px 34px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.04);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        .slide > *:not(.bg-art) {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* PALETA DE COLORES VIBRANTES Y TIERNOS (inspirada en la captura + cierre verde) */
+        /* 1. Violeta intenso + Rosa chicle (como la portada de la captura) */
+        .bg-purple-hero {
+            background: radial-gradient(circle at top right, #4a237a 0%, #271342 65%, #1d0e33 100%);
+            color: #ffffff;
+        }
+
+        /* 2. Lila pastel tierno */
+        .bg-lavender {
+            background: linear-gradient(160deg, #cbb2ff 0%, #b594ff 100%);
+            color: #211238;
+        }
+
+        /* 3. Amarillo cálido brillante (como la tarjeta izquierda de la captura) */
+        .bg-sunny-yellow {
+            background: linear-gradient(165deg, #ffe26a 0%, #ffd23f 100%);
+            color: #241805;
+        }
+
+        /* 4. Rosa coral vibrante (como la tarjeta derecha de la captura) */
+        .bg-coral-pink {
+            background: linear-gradient(160deg, #ff5d8f 0%, #ff3b77 100%);
+            color: #ffffff;
+        }
+
+        /* 5. Rosa pastel dulce */
+        .bg-soft-blush {
+            background: linear-gradient(160deg, #ffd6e7 0%, #ffb8d6 100%);
+            color: #361124;
+        }
+
+        /* 6. Cierre Verde Esmeralda & Salvia (el color favorito de Rubí) */
+        .bg-ruby-green {
+            background: linear-gradient(160deg, #1e4d3b 0%, #123326 55%, #0b2118 100%);
+            color: #f4fbf7;
+        }
+
+        /* DECORACIONES DE FONDO QUE SÍ RESALTAN */
+        .bg-art {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .sticker {
+            position: absolute;
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.16));
+            animation: bounceFloat 5s ease-in-out infinite;
+        }
+
+        .s-top-right { top: 68px; right: -12px; width: 115px; transform: rotate(12deg); }
+        .s-bottom-left { bottom: -14px; left: -10px; width: 125px; transform: rotate(-10deg); animation-delay: 1s; }
+        .s-bottom-right { bottom: 22px; right: 10px; width: 95px; transform: rotate(8deg); animation-delay: 2s; }
+        .s-mid-left { top: 18%; left: -14px; width: 85px; transform: rotate(-15deg); animation-delay: 1.5s; }
+        .s-floating-1 { top: 13%; right: 18%; width: 36px; animation-delay: 0.4s; }
+        .s-floating-2 { bottom: 24%; left: 12%; width: 34px; animation-delay: 1.8s; }
+
+        /* Tipografía expresiva como en la imagen */
+        .tag-pill {
+            display: inline-block;
+            align-self: flex-start;
+            background: #ffd23f;
+            color: #231438;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 6px 14px;
+            border-radius: 99px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .tag-pill.pink { background: #ff477e; color: #fff; }
+        .tag-pill.purple { background: #271342; color: #ffe26a; }
+        .tag-pill.green { background: #a8e6cf; color: #123326; }
+
+        h1, h2 {
+            font-family: 'Fraunces', serif;
+            font-weight: 800;
+            line-height: 1.05;
+        }
+
+        .hero-title {
+            font-size: 46px;
+            margin-bottom: 14px;
+        }
+
+        .hero-title span {
+            color: #ff7aa2;
+            font-style: italic;
+        }
+
+        .slide-title {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 15.5px;
+            line-height: 1.5;
+            font-weight: 500;
+            opacity: 0.92;
+        }
+
+        /* Tarjetas estilo "Wrapped" con bordes marcados y sombras divertidas */
+        .wrapped-card {
+            background: #ffffff;
+            color: #231438;
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 16px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+            border: 3px solid #231438;
+        }
+
+        .wrapped-card.yellow-card {
+            background: #ffe26a;
+            transform: rotate(-1.5deg);
+        }
+
+        .wrapped-card.lavender-card {
+            background: #e5d4ff;
+            transform: rotate(1.2deg);
+        }
+
+        .wrapped-card.green-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(168, 230, 207, 0.45);
+            color: #ffffff;
+        }
+
+        .huge-stat {
+            font-family: 'Fraunces', serif;
+            font-size: 52px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        /* Contador en tiempo real */
+        .live-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .live-box {
+            background: #231438;
+            color: #ffe26a;
+            padding: 12px 6px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .live-box span {
+            display: block;
+            font-family: 'Fraunces', serif;
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .live-box small {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+        }
+
+        /* Grilla de 10 fotos tipo polaroid / álbum */
+        .photo-grid-10 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 7px;
+            height: 250px;
+            margin-top: 12px;
+            background: rgba(255, 255, 255, 0.45);
+            padding: 8px;
+            border-radius: 22px;
+            border: 2.5px solid #231438;
+        }
+
+        .photo-slot {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+        }
+
+        .photo-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-slot:nth-child(1) { grid-column: span 2; }
+        .photo-slot:nth-child(7) { grid-column: span 2; }
+
+        .btn-upload {
+            margin-top: 10px;
+            background: #231438;
+            color: #ffe26a;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            align-self: center;
+            z-index: 25;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+        }
+
+        /* Tarjeta Canción estilo Spotify */
+        .music-player {
+            background: #231438;
+            color: #ffffff;
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 16px;
+            border: 3px solid #ffe26a;
+            box-shadow: 0 16px 32px rgba(0,0,0,0.28);
+        }
+
+        .vinyl-box {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .vinyl {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff5d8f 22%, #111 24%, #2b2b2b 55%, #111 100%);
+            flex-shrink: 0;
+            animation: spin 6s linear infinite;
+            border: 3px solid #ffe26a;
+        }
+
+        .equalizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 20px;
+            margin-top: 14px;
+        }
+
+        .bar {
+            flex: 1;
+            background: #ff7aa2;
+            border-radius: 4px;
+            animation: eq 0.9s ease-in-out infinite alternate;
+        }
+        .bar:nth-child(2) { animation-delay: 0.2s; background: #ffe26a; }
+        .bar:nth-child(3) { animation-delay: 0.4s; background: #a8e6cf; }
+        .bar:nth-child(4) { animation-delay: 0.1s; background: #ff7aa2; }
+        .bar:nth-child(5) { animation-delay: 0.3s; background: #ffe26a; }
+
+        .btn-replay {
+            margin-top: 20px;
+            background: #a8e6cf;
+            color: #123326;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 99px;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            z-index: 25;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+
+        .tap-hint {
+            position: absolute;
+            bottom: 14px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0.75;
+            pointer-events: none;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.28); }
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes eq { 0% { height: 5px; } 100% { height: 20px; } }
+        @keyframes bounceFloat {
+            0%, 100% { transform: translateY(0px) rotate(var(--r, 0deg)); }
+            50% { transform: translateY(-9px) rotate(calc(var(--r, 0deg) + 4deg)); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="story-container" id="storyApp">
+    <div class="progress-bars" id="progressContainer"></div>
+
+    <div class="story-header">
+        <div class="couple-badge" id="coupleBadge">
+            <span class="heart-dot">💖</span>
+            <span>Benjamín & Rubí</span>
+        </div>
+    </div>
+
+    <div class="nav-zone nav-left" id="prevBtn"></div>
+    <div class="nav-zone nav-right" id="nextBtn"></div>
+
+    <!-- ILUSTRACIONES VECTORIALES TIERNAS Y COLORIDAS -->
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <!-- Gatito tierno -->
+            <g id="art-cat">
+                <polygon points="24,38 32,12 52,30" fill="#fff5f7" stroke="#231438" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="96,38 88,12 68,30" fill="#fff5f7" stroke="#231438" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="29,34 34,19 46,30" fill="#ff8fab"/>
+                <polygon points="91,34 86,19 74,30" fill="#ff8fab"/>
+                <ellipse cx="60" cy="66" rx="44" ry="36" fill="#fff5f7" stroke="#231438" stroke-width="4"/>
+                <circle cx="44" cy="62" r="5" fill="#231438"/>
+                <circle cx="76" cy="62" r="5" fill="#231438"/>
+                <circle cx="42" cy="60" r="1.8" fill="#fff"/>
+                <circle cx="74" cy="60" r="1.8" fill="#fff"/>
+                <ellipse cx="34" cy="72" rx="7" ry="4" fill="#ff8fab" opacity="0.7"/>
+                <ellipse cx="86" cy="72" rx="7" ry="4" fill="#ff8fab" opacity="0.7"/>
+                <path d="M55 72 Q60 77 65 72" stroke="#231438" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <polygon points="57,68 63,68 60,72" fill="#ff5d8f"/>
+            </g>
+
+            <!-- Osito tierno con corazón -->
+            <g id="art-bear">
+                <circle cx="30" cy="34" r="15" fill="#d4a373" stroke="#231438" stroke-width="4"/>
+                <circle cx="90" cy="34" r="15" fill="#d4a373" stroke="#231438" stroke-width="4"/>
+                <circle cx="30" cy="34" r="8" fill="#faedcd"/>
+                <circle cx="90" cy="34" r="8" fill="#faedcd"/>
+                <ellipse cx="60" cy="66" rx="42" ry="36" fill="#d4a373" stroke="#231438" stroke-width="4"/>
+                <ellipse cx="60" cy="74" rx="16" ry="12" fill="#faedcd"/>
+                <circle cx="44" cy="60" r="4.5" fill="#231438"/>
+                <circle cx="76" cy="60" r="4.5" fill="#231438"/>
+                <ellipse cx="60" cy="70" rx="5" ry="3.5" fill="#231438"/>
+                <ellipse cx="33" cy="70" rx="6" ry="3.5" fill="#ff758f" opacity="0.75"/>
+                <ellipse cx="87" cy="70" rx="6" ry="3.5" fill="#ff758f" opacity="0.75"/>
+            </g>
+
+            <!-- Conejito kawaii -->
+            <g id="art-bunny">
+                <ellipse cx="44" cy="28" rx="10" ry="24" fill="#ffffff" stroke="#231438" stroke-width="4"/>
+                <ellipse cx="76" cy="28" rx="10" ry="24" fill="#ffffff" stroke="#231438" stroke-width="4"/>
+                <ellipse cx="44" cy="28" rx="5" ry="16" fill="#ffb3c6"/>
+                <ellipse cx="76" cy="28" rx="5" ry="16" fill="#ffb3c6"/>
+                <ellipse cx="60" cy="72" rx="38" ry="32" fill="#ffffff" stroke="#231438" stroke-width="4"/>
+                <circle cx="46" cy="68" r="4.5" fill="#231438"/>
+                <circle cx="74" cy="68" r="4.5" fill="#231438"/>
+                <ellipse cx="36" cy="76" rx="6" ry="3.5" fill="#ff8fab"/>
+                <ellipse cx="84" cy="76" rx="6" ry="3.5" fill="#ff8fab"/>
+                <path d="M56 76 Q60 81 64 76" stroke="#231438" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- Flor colorida estilo sticker -->
+            <g id="art-flower">
+                <circle cx="60" cy="26" r="18" fill="#ff7aa2" stroke="#231438" stroke-width="3.5"/>
+                <circle cx="92" cy="48" r="18" fill="#ff7aa2" stroke="#231438" stroke-width="3.5"/>
+                <circle cx="80" cy="86" r="18" fill="#ff7aa2" stroke="#231438" stroke-width="3.5"/>
+                <circle cx="40" cy="86" r="18" fill="#ff7aa2" stroke="#231438" stroke-width="3.5"/>
+                <circle cx="28" cy="48" r="18" fill="#ff7aa2" stroke="#231438" stroke-width="3.5"/>
+                <circle cx="60" cy="58" r="18" fill="#ffe26a" stroke="#231438" stroke-width="3.5"/>
+                <circle cx="54" cy="55" r="2.5" fill="#231438"/>
+                <circle cx="66" cy="55" r="2.5" fill="#231438"/>
+                <path d="M56 62 Q60 66 64 62" stroke="#231438" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- Corazón brillante -->
+            <g id="art-heart">
+                <path d="M60 102 C60 102 14 72 14 42 C14 25 27 14 42 14 C51 14 57 19 60 25 C63 19 69 14 78 14 C93 14 106 25 106 42 C106 72 60 102 60 102 Z" fill="#ff477e" stroke="#231438" stroke-width="4"/>
+                <path d="M30 34 C30 27 36 23 42 23" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none"/>
+            </g>
+        </defs>
+    </svg>
+
+    <!-- HISTORIA 1: Portada vibrante como la captura -->
+    <div class="slide bg-purple-hero active" data-theme="dark">
+        <div class="bg-art">
+            <svg class="sticker s-top-right" style="--r:12deg" viewBox="0 0 120 120"><use href="#art-flower"/></svg>
+            <svg class="sticker s-bottom-left" style="--r:-10deg" viewBox="0 0 120 120"><use href="#art-cat"/></svg>
+            <svg class="sticker s-bottom-right" style="--r:8deg" viewBox="0 0 120 120"><use href="#art-heart"/></svg>
+        </div>
+        <span class="tag-pill">✨ Edición Fin de Año · 2026</span>
+        <h1 class="hero-title">Regálale nuestro año en <span>historias</span></h1>
+        <p class="subtitle">Nuestras fotos, cifras, canción y todo lo que construimos juntos este año, Rubí.</p>
+        
+        <div class="wrapped-card yellow-card">
+            <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; opacity: 0.75;">Juntos desde</div>
+            <div class="huge-stat" style="font-size: 32px; margin-top: 4px;">14 de Junio, 2023 💕</div>
+        </div>
+        <div class="tap-hint">Toca la pantalla para avanzar →</div>
+    </div>
+
+    <!-- HISTORIA 2: Nuestras 10 Fotos -->
+    <div class="slide bg-lavender" data-theme="light">
+        <div class="bg-art">
+            <svg class="sticker s-top-right" style="--r:14deg; width: 95px;" viewBox="0 0 120 120"><use href="#art-bunny"/></svg>
+            <svg class="sticker s-bottom-left" style="--r:-12deg; width: 95px;" viewBox="0 0 120 120"><use href="#art-flower"/></svg>
+        </div>
+        <span class="tag-pill purple">📸 Álbum Especial</span>
+        <h2 class="slide-title">10 recuerdos favoritos</h2>
+        <p class="subtitle" style="font-size: 13.5px;">De todas nuestras salidas y momentos juntos, estos 10 son oro puro.</p>
+        
+        <div class="photo-grid-10" id="photoGrid">
+            <div class="photo-slot"><img src="foto1.jpg" onerror="this.src='https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=400&q=80'" alt="1"></div>
+            <div class="photo-slot"><img src="foto2.jpg" onerror="this.src='https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=400&q=80'" alt="2"></div>
+            <div class="photo-slot"><img src="foto3.jpg" onerror="this.src='https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=400&q=80'" alt="3"></div>
+            <div class="photo-slot"><img src="foto4.jpg" onerror="this.src='https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?w=400&q=80'" alt="4"></div>
+            <div class="photo-slot"><img src="foto5.jpg" onerror="this.src='https://images.unsplash.com/photo-1494774157365-9e04c6720e47?w=400&q=80'" alt="5"></div>
+            <div class="photo-slot"><img src="foto6.jpg" onerror="this.src='https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=400&q=80'" alt="6"></div>
+            <div class="photo-slot"><img src="foto7.jpg" onerror="this.src='https://images.unsplash.com/photo-1523438885200-e635ba2c371e?w=400&q=80'" alt="7"></div>
+            <div class="photo-slot"><img src="foto8.jpg" onerror="this.src='https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?w=400&q=80'" alt="8"></div>
+            <div class="photo-slot"><img src="foto9.jpg" onerror="this.src='https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=400&q=80'" alt="9"></div>
+            <div class="photo-slot"><img src="foto10.jpg" onerror="this.src='https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=400&q=80'" alt="10"></div>
+        </div>
+
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none">
+        <button class="btn-upload" onclick="document.getElementById('photoInput').click()">📷 Elegir mis 10 fotos</button>
+    </div>
+
+    <!-- HISTORIA 3: Contador en vivo -->
+    <div class="slide bg-sunny-yellow" data-theme="light">
+        <div class="bg-art">
+            <svg class="sticker s-top-right" style="--r:10deg" viewBox="0 0 120 120"><use href="#art-bear"/></svg>
+            <svg class="sticker s-bottom-left" style="--r:-8deg" viewBox="0 0 120 120"><use href="#art-heart"/></svg>
+        </div>
+        <span class="tag-pill pink">⏳ Nuestro Reloj</span>
+        <h2 class="slide-title">Cada segundo contigo</h2>
+        <p class="subtitle">Desde aquel 14 de junio de 2023 hasta este exacto instante llevamos:</p>
+        
+        <div class="wrapped-card">
+            <div class="huge-stat" id="daysCount">0</div>
+            <div style="font-weight: 700; font-size: 15px;">Días juntos (y contando...)</div>
+            <div class="live-grid">
+                <div class="live-box"><span id="hoursCount">00</span><small>Horas</small></div>
+                <div class="live-box"><span id="minsCount">00</span><small>Minutos</small></div>
+                <div class="live-box"><span id="secsCount">00</span><small>Segundos</small></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORIA 4: Estadísticas (Fotos y Besos) -->
+    <div class="slide bg-soft-blush" data-theme="light">
+        <div class="bg-art">
+            <svg class="sticker s-top-right" style="--r:15deg" viewBox="0 0 120 120"><use href="#art-heart"/></svg>
+            <svg class="sticker s-bottom-left" style="--r:-12deg" viewBox="0 0 120 120"><use href="#art-cat"/></svg>
+            <svg class="sticker s-bottom-right" style="--r:6deg; width: 85px;" viewBox="0 0 120 120"><use href="#art-flower"/></svg>
+        </div>
+        <span class="tag-pill purple">📊 Nuestras Cifras</span>
+        <h2 class="slide-title">Lo que nos define</h2>
+        
+        <div class="wrapped-card yellow-card">
+            <div class="huge-stat" style="font-size: 44px;">+2.000</div>
+            <div style="font-weight: 700; font-size: 15px;">Fotos juntos guardando sonrisas 📸</div>
+        </div>
+
+        <div class="wrapped-card lavender-card">
+            <div class="huge-stat" style="font-size: 44px;">99 × ∞</div>
+            <div style="font-weight: 700; font-size: 15px;">Besos y abrazos eternos, hoy y siempre 💞</div>
+        </div>
+    </div>
+
+    <!-- HISTORIA 5: Somos los inseparables -->
+    <div class="slide bg-lavender" data-theme="light">
+        <div class="bg-art">
+            <svg class="sticker s-top-right" style="--r:12deg" viewBox="0 0 120 120"><use href="#art-bunny"/></svg>
+            <svg class="sticker s-bottom-left" style="--r:-10deg" viewBox="0 0 120 120"><use href="#art-bear"/></svg>
+        </div>
+        <span class="tag-pill pink">🫶 Nuestro Perfil</span>
+        <h2 class="slide-title" style="font-size: 44px;">Somos... los inseparables</h2>
+        <div class="wrapped-card">
+            <p style="font-size: 16px; line-height: 1.55; font-weight: 600;">
+                "No importa si hoy estamos lejos o cerca: cuando estamos juntos (o hablándonos todo el día) somos el mejor equipo del mundo."
+            </p>
+        </div>
+    </div>
+
+    <!-- HISTORIA 6: Nuestra Canción -->
+    <div class="slide bg-coral-pink" data-theme="dark">
+        <div class="bg-art">
+            <svg class="sticker s-top-right" style="--r:14deg" viewBox="0 0 120 120"><use href="#art-flower"/></svg>
+            <svg class="sticker s-bottom-left" style="--r:-10deg" viewBox="0 0 120 120"><use href="#art-cat"/></svg>
+        </div>
+        <span class="tag-pill">🎵 Banda Sonora</span>
+        <h2 class="slide-title">Nuestra canción</h2>
+        <p class="subtitle">La que suena en mi cabeza cada vez que pienso en ti:</p>
+        
+        <div class="music-player">
+            <div class="vinyl-box">
+                <div class="vinyl"></div>
+                <div>
+                    <div style="font-size: 11px; text-transform: uppercase; color: #ffe26a; font-weight: 800; letter-spacing: 1px;">En repetición</div>
+                    <h3 style="font-family: 'Fraunces', serif; font-size: 24px; margin: 2px 0;">Risk It All</h3>
+                    <p style="font-size: 14px; color: #ffb3c6; font-weight: 600;">Bruno Mars</p>
+                </div>
+            </div>
+            <div class="equalizer">
+                <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORIA 7: Cierre en su color favorito (Verde) -->
+    <div class="slide bg-ruby-green" data-theme="dark">
+        <div class="bg-art">
+            <svg class="sticker s-top-right" style="--r:12deg" viewBox="0 0 120 120"><use href="#art-flower"/></svg>
+            <svg class="sticker s-bottom-left" style="--r:-8deg" viewBox="0 0 120 120"><use href="#art-bear"/></svg>
+            <svg class="sticker s-bottom-right" style="--r:10deg; width: 85px;" viewBox="0 0 120 120"><use href="#art-heart"/></svg>
+        </div>
+        <span class="tag-pill green">💚 Feliz Año Nuevo, Mi Amor</span>
+        <h2 class="slide-title" style="font-size: 38px;">Por un año más a tu lado, Rubí</h2>
+        
+        <div class="wrapped-card green-card">
+            <p style="font-size: 15px; line-height: 1.6;">
+                Aunque hoy nos toque brindar a la distancia, mi corazón está ahí abrazándote. Gracias por este año maravilloso, por cada risa y por ser mi compañera.
+                <br><br>
+                <strong>Te amo hoy y siempre. ¡Vamos por un nuevo año juntos!</strong>
+            </p>
+            <p style="margin-top: 14px; font-family: 'Fraunces', serif; font-size: 20px; color: #a8e6cf;">
+                Con todo mi amor, Benjamín ✨
+            </p>
+        </div>
+
+        <button class="btn-replay" id="replayBtn">↻ Volver a ver nuestras historias</button>
+    </div>
+</div>
+
+<script>
+    const slides = document.querySelectorAll('.slide');
+    const progressContainer = document.getElementById('progressContainer');
+    const coupleBadge = document.getElementById('coupleBadge');
+    let currentSlide = 0;
+    let slideInterval;
+    let progress = 0;
+    const SLIDE_DURATION = 6500;
+    let isPaused = false;
+
+    slides.forEach((_, idx) => {
+        const bar = document.createElement('div');
+        bar.className = 'progress-bar';
+        bar.innerHTML = `<div class="progress-fill" id="fill-${idx}"></div>`;
+        progressContainer.appendChild(bar);
+    });
+
+    const progressBars = document.querySelectorAll('.progress-bar');
+    const progressFills = document.querySelectorAll('.progress-fill');
+
+    function updateThemeUI(index) {
+        const theme = slides[index].getAttribute('data-theme');
+        if (theme === 'light') {
+            coupleBadge.classList.add('light-bg');
+            progressBars.forEach(b => b.classList.add('dark-bars'));
+        } else {
+            coupleBadge.classList.remove('light-bg');
+            progressBars.forEach(b => b.classList.remove('dark-bars'));
+        }
+    }
+
+    function showSlide(index) {
+        index = Math.max(0, Math.min(index, slides.length - 1));
+        slides.forEach(s => s.classList.remove('active'));
+        slides[index].classList.add('active');
+        currentSlide = index;
+        progress = 0;
+
+        progressFills.forEach((fill, idx) => {
+            fill.style.width = idx < index ? '100%' : '0%';
+        });
+
+        updateThemeUI(index);
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(slideInterval);
+        const step = 50;
+        slideInterval = setInterval(() => {
+            if (!isPaused) {
+                progress += (step / SLIDE_DURATION) * 100;
+                progressFills[currentSlide].style.width = `${Math.min(progress, 100)}%`;
+                if (progress >= 100) {
+                    if (currentSlide < slides.length - 1) showSlide(currentSlide + 1);
+                    else clearInterval(slideInterval);
+                }
+            }
+        }, step);
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+        if (currentSlide < slides.length - 1) showSlide(currentSlide + 1);
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+        showSlide(currentSlide > 0 ? currentSlide - 1 : 0);
+    });
+
+    document.getElementById('replayBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        showSlide(0);
+    });
+
+    const app = document.getElementById('storyApp');
+    app.addEventListener('pointerdown', (e) => {
+        if (e.target.tagName !== 'BUTTON') isPaused = true;
+    });
+    app.addEventListener('pointerup', () => isPaused = false);
+    app.addEventListener('pointerleave', () => isPaused = false);
+
+    const startDate = new Date('2023-06-14T00:00:00');
+    function updateCounter() {
+        const diff = new Date() - startDate;
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / 1000 / 60) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById('daysCount').textContent = days.toLocaleString('es-AR');
+        document.getElementById('hoursCount').textContent = String(hours).padStart(2, '0');
+        document.getElementById('minsCount').textContent = String(mins).padStart(2, '0');
+        document.getElementById('secsCount').textContent = String(secs).padStart(2, '0');
+    }
+    setInterval(updateCounter, 1000);
+    updateCounter();
+
+    document.getElementById('photoInput').addEventListener('change', function(e) {
+        const files = Array.from(e.target.files).slice(0, 10);
+        const imgElements = document.querySelectorAll('#photoGrid img');
+        files.forEach((file, idx) => {
+            if (imgElements[idx]) imgElements[idx].src = URL.createObjectURL(file);
+        });
+    });
+
+    showSlide(0);
+</script>
+
+</body>
+</html>
